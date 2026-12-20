@@ -92,6 +92,7 @@ pub struct UiState {
     pub disp_disks: Vec<f32>,
     pub hover_pill: bool,
     pub hover_collapse: bool,
+    pub peeking: bool,
     pub pill_rect: DipRect,
     pub card_rect: DipRect,
     pub card_header_rect: DipRect,
@@ -109,6 +110,7 @@ impl UiState {
             disp_disks: Vec::new(),
             hover_pill: false,
             hover_collapse: false,
+            peeking: false,
             pill_rect: DipRect::default(),
             card_rect: DipRect::default(),
             card_header_rect: DipRect::default(),
@@ -1033,7 +1035,7 @@ impl Renderer {
             // ---------------------------------------------------------
             // 1. MINI PILL
             // ---------------------------------------------------------
-            self.draw_glass_container(pill_rect, 22.0, ui.hover_pill);
+            self.draw_glass_container(pill_rect, 22.0, ui.hover_pill || ui.peeking);
 
             let top_y = pill_rect.y + 8.0;
             let mut cx = pill_rect.x + 14.0;
@@ -1217,7 +1219,7 @@ impl Renderer {
             // 2. EXPANDED CARD
             // ---------------------------------------------------------
             if card_vis_h > 4.0 {
-                self.draw_glass_container(card_rect, 24.0, false);
+                self.draw_glass_container(card_rect, 24.0, ui.peeking);
 
                 self.rt.PushAxisAlignedClip(&card_rect.d2d(), Default::default());
 
@@ -1236,8 +1238,13 @@ impl Renderer {
                         &dot_b,
                     );
                 }
+                let (header_title, header_col) = if ui.peeking {
+                    ("XEM NHANH · ESC", rgba(0, 229, 255, 0.95))
+                } else {
+                    ("AEROPULSE WIDGET", rgba(148, 163, 184, 1.0))
+                };
                 self.draw_text(
-                    "AEROPULSE WIDGET",
+                    header_title,
                     &self.fmt_label_sm,
                     DipRect {
                         x: inner_x + 14.0,
@@ -1245,7 +1252,7 @@ impl Renderer {
                         w: 160.0,
                         h: 22.0,
                     },
-                    rgba(148, 163, 184, 1.0),
+                    header_col,
                 );
 
                 let collapse_rect = DipRect {
